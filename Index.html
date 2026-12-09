@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>UK/IRE +EV Racing Dashboard</title>
+<link id="pwa-manifest" rel="manifest" href="">
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--purple:#a855f7;--pink:#ec4899}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--text);padding:12px 12px 48px;font-size:14px;line-height:1.45}
+  h1{font-size:17px;margin-bottom:8px;color:var(--accent);display:flex;justify-content:space-between;align-items:center}
+  .box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px}
+  textarea,input[type="text"],input[type="number"],select{width:100%;background:#020617;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:8px;font-size:12px}
+  textarea{height:68px}
+  .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#0f172a;border:none;border-radius:7px;padding:10px 8px;font-weight:700;font-size:12px;cursor:pointer;flex:1;text-align:center;user-select:none;white-space:nowrap}
+  .btn:active{transform:scale(0.98)}
+  .mrg{background:var(--green);color:#0f172a}.sec{background:#334155;color:var(--text)}.amb{background:var(--amber);color:#0f172a}.pur{background:var(--purple);color:#fff}.pnk{background:var(--pink);color:#fff}
+  input[type="file"]{display:none}
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{background:var(--card);color:var(--muted);border:1px solid var(--border);padding:9px 11px;border-radius:8px;white-space:nowrap;font-weight:700;font-size:12px;cursor:pointer}
+  .tab.active{background:var(--accent);color:#0f172a;border-color:var(--accent)}
+  .panel{display:none}.panel.active{display:block}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
+  .card h2{font-size:14px;color:var(--accent);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .item{border-top:1px solid var(--border);padding:9px 0}.item:first-of-type{border-top:none;padding-top:0}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;font-weight:700;gap:6px}
+  .b{padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700;background:rgba(34,197,94,.2);color:var(--green);white-space:nowrap}
+  .b-amb{background:rgba(245,158,11,.2);color:var(--amber)}.b-red{background:rgba(239,68,68,.2);color:#fca5a5}
+  .meta{color:var(--muted);font-size:12px;margin:3px 0}.risk{color:#fca5a5;font-size:12px;margin-top:3px}
+  .picks{margin-top:6px;font-size:13px;color:#f8fafc;line-height:1.55}
+  .ex{margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);font-size:12px;color:#cbd5e1}
+  .err{color:var(--red);font-size:12px;margin-top:6px;font-weight:600}.loaded{color:var(--green);font-size:12px;margin-top:6px;font-weight:600}
+  .res-bar{display:flex;gap:5px;margin-top:7px;align-items:center}
+  .rbtn{flex:1;padding:6px 4px;border-radius:5px;font-size:11px;font-weight:700;text-align:center;background:#0f172a;color:var(--muted);border:1px solid var(--border);cursor:pointer}
+  .rbtn.W.on{background:var(--green);color:#0f172a;border-color:var(--green)}
+  .rbtn.P.on{background:var(--amber);color:#0f172a;border-color:var(--amber)}
+  .rbtn.L.on{background:var(--red);color:#fff;border-color:var(--red)}
+  .rbtn.NR.on{background:#64748b;color:#fff;border-color:#64748b}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+  .stat{background:#020617;border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center}
+  .stat .v{font-size:15px;font-weight:800;margin-top:2px}.stat .l{font-size:10px;color:var(--muted);text-transform:uppercase}
+  .pos{color:var(--green)}.neg{color:var(--red)}
+  .tbl-wrap{overflow-x:auto;margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th,td{padding:6px 5px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  th{color:var(--accent);background:#020617}
+  .pill-bar{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+  .pill{padding:6px 10px;border-radius:20px;background:var(--card);border:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+  .pill.active{background:var(--accent);color:#0f172a;border-color:var(--accent)}
+  .toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#22c55e;color:#0f172a;padding:8px 16px;border-radius:20px;font-weight:700;font-size:12px;display:none;z-index:99;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<h1>
+  <span>🏇 UK/IRE +EV Dashboard <span id="dt" style="font-size:12px;color:#94a3b8"></span></span>
+  <span id="memBadge" class="b" style="font-size:10px">🧠 Mem: 0</span>
+</h1>
+
+<!-- MULTI-AI PIPELINE LAUNCHER -->
+<div class="box" style="padding:8px 10px">
+  <div style="font-size:11px;color:var(--accent);font-weight:700;margin-bottom:4px">🤖 AI #1: FORM, SPEED & PACE ENGINE (Gemini / Claude + Excel/PDFs)</div>
+  <div class="row" style="margin-top:0;margin-bottom:8px">
+    <div class="btn" onclick="copyPrompt('AI1_A')">📋 1A. Form Rules (+Mem)</div>
+    <div class="btn mrg" onclick="copyPrompt('AI1_B')">📋 1B. JSON Output</div>
+  </div>
+  <div style="font-size:11px;color:var(--amber);font-weight:700;margin-bottom:4px">🌐 AI #2 & #3: LIVE MARKET AUDITOR + EOD LEARNING COACH</div>
+  <div class="row" style="margin-top:0">
+    <div class="btn amb" onclick="copyPrompt('AI2_ODDS')">🌐 AI #2: Live Odds/NR</div>
+    <div class="btn pnk" onclick="copyPrompt('AI2_VERIFY')">⚖️ AI #2: Risk Critique</div>
+    <div class="btn pur" onclick="copyPrompt('AI3_LEARN')">🧠 AI #3: EOD Coach</div>
+  </div>
+</div>
+
+<div class="box">
+  <textarea id="inp" placeholder="Paste meeting JSON from AI #1 or AI #2 here..."></textarea>
+  <div class="row">
+    <div class="btn" onclick="go(false)">🚀 Render New</div>
+    <div class="btn mrg" onclick="go(true)">➕ Merge Meeting</div>
+    <label class="btn sec">📂 File<input type="file" accept=".json,.txt" onchange="ld(event)"></label>
+    <div class="btn sec" onclick="clr()">Clear</div>
+    <div class="btn sec" onclick="tog()">Hide</div>
+  </div>
+  <div id="loaded" class="loaded"></div>
+  <div id="err" class="err"></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="tab(0,this)">1. Master Slips</div>
+  <div class="tab" onclick="tab(1,this)">2. Top 3 Anchors</div>
+  <div class="tab" onclick="tab(2,this)">💰 Money Back</div>
+  <div class="tab" onclick="tab(3,this)">3. Full Cards</div>
+  <div class="tab" onclick="tab(4,this)">📈 Tracker & Lab</div>
+  <div class="tab" onclick="tab(5,this)">5. CSV & Sync</div>
+</div>
+
+<div id="p0" class="panel active"></div>
+<div id="p1" class="panel"></div>
+<div id="p2" class="panel"></div>
+<div id="p3" class="panel"></div>
+<div id="p4" class="panel"></div>
+<div id="p5" class="panel"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+  const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f172a"/><text x="96" y="122" font-size="105" text-anchor="middle">🏇</text></svg>';
+  const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
+  const manifest = {
+    name: "UK/IRE +EV Racing Pro",
+    short_name: "+EV Racing",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#0f172a",
+    theme_color: "#0f172a",
+    icons: [{src: iconUrl, sizes: "192x192", type: "image/svg+xml"}]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+  document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+})();
+
+const $=i=>document.getElementById(i),arr=v=>Array.isArray(v)?v:[],pk=(o,...k)=>k.map(x=>o?.[x]).find(v=>v!==undefined&&v!==null&&v!=='')??'';
+const STORE_KEY='ukire_ev_dash_v3', SHEET_URL_KEY='ukire_sheet_webhook', HIST_KEY='ukire_tracker_hist', RULES_KEY='ukire_learned_rules';
+
+let master={date:'',lucky_ew:[],win_acca:[],place_acca:[],anchors:[],money_back:[],meetings:[],csv_rows:[],results:{}};
+let trackerHist=[], learnedRules=[], selectedTrack='ALL';
+
+function toast(msg,err=false){
+  const t=$('toast');t.textContent=msg;t.style.background=err?'#ef4444':'#22c55e';t.style.color=err?'#fff':'#0f172a';
+  t.style.display='block';setTimeout(()=>t.style.display='none',2400);
+}
+function num(v){return parseFloat(String(v).replace(/[^0-9.-]/g,''))||0}
+function tab(n,e){
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  e.classList.add('active');
+  if(n===4)renderTrackerLab();
+}
+function tog(){const t=$('inp');t.style.display=t.style.display==='none'?'block':'none'}
+function clr(){$('inp').value='';$('err').textContent=''}
+function ld(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=v=>{$('inp').value=v.target.result;go(true)};r.readAsText(f)}
+
+function saveState(){
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(master))}catch(e){}
+}
+function loadState(){
+  try{
+    const s=localStorage.getItem(STORE_KEY);
+    if(s){master=Object.assign(master,JSON.parse(s));if(master.meetings.length){$('loaded').textContent='Restored ('+master.meetings.length+' meetings): '+master.meetings.map(x=>pk(x,'track','tr')).join(', ');ren(master)}}
+    const h=localStorage.getItem(HIST_KEY);if(h)trackerHist=JSON.parse(h);
+    const r=localStorage.getItem(RULES_KEY);if(r)learnedRules=JSON.parse(r);
+    updateMemBadge();
+  }catch(e){}
+}
+function updateMemBadge(){
+  $('memBadge').textContent='🧠 Mem: '+trackerHist.length+' | Rules: '+learnedRules.length;
+}
+
+function dedupRace(list,sortKey){
+  const sorted=[...list].sort((a,b)=>num(b[sortKey])-num(a[sortKey]));
+  const seen=new Set(),out=[];
+  for(const x of sorted){const k=(pk(x,'track','tr')+'_'+pk(x,'time','t')).toLowerCase();if(!seen.has(k)){seen.add(k);out.push(x)}}
+  return out;
+}
+
+function go(merge){
+  $('err').textContent='';
+  let s=$('inp').value.trim();
+  const m=s.match(/\{[\s\S]*\}/);if(m)s=m[0];
+  if(!s){$('err').textContent='Box is empty';return}
+  try{
+    const d=JSON.parse(s);
+    if(!merge)master={date:'',lucky_ew:[],win_acca:[],place_acca:[],anchors:[],money_back:[],meetings:[],csv_rows:[],results:{}};
+    if(d.date)master.date=d.date;
+    master.lucky_ew=dedupRace([...master.lucky_ew,...arr(d.lucky_ew||d.lucky||d.ew_slips)],'ev').slice(0,10);
+    master.win_acca=dedupRace([...master.win_acca,...arr(d.win_acca||d.win)],'win_p').slice(0,5);
+    const validPlace=[...master.place_acca,...arr(d.place_acca||d.place)].filter(x=>{
+      const dec=num(pk(x,'dec','d'));
+      return dec===0 || dec>=1.80;
+    });
+    master.place_acca=dedupRace(validPlace,'place_p').slice(0,5);
+    master.anchors=dedupRace([...master.anchors,...arr(d.anchors||d.ew_anchors)],'ev');
+    master.money_back=dedupRace([...master.money_back,...arr(d.money_back||d.mb)],'place_p').slice(0,6);
+
+    const newTracks=arr(d.meetings).map(x=>pk(x,'track','tr').toLowerCase());
+    master.meetings=[...master.meetings.filter(x=>!newTracks.includes(pk(x,'track','tr').toLowerCase())),...arr(d.meetings)];
+    master.csv_rows=[...new Set([...master.csv_rows,...arr(d.csv_rows||d.csv)])];
+    $('inp').value='';
+    $('loaded').textContent='Loaded ('+master.meetings.length+' meetings): '+master.meetings.map(x=>pk(x,'track','tr')).join(', ');
+    saveState();
+    ren(master);
+    toast('Meeting merged & saved!');
+  }catch(e){$('err').textContent='JSON Error: '+e.message}
+}
+
+function horseKey(track,time,horse){return (track+'_'+time+'_'+horse).toLowerCase().replace(/\s+/g,'_')}
+function setRes(key,status){
+  master.results[key]=(master.results[key]===status)?'Pending':status;
+  syncResultsToCsv();
+  saveState();
+  ren(master);
+}
+function calcPL(odds,ewFrac,res){
+  const o=num(odds), ew=num(ewFrac)||0.2;
+  if(res==='W'){
+    const winPL = 2*(o-1);
+    const ewPL = 1*(o-1) + 1*(o-1)*ew;
+    return {win:winPL,ew:ewPL};
+  }
+  if(res==='P'){
+    const ewPL = -1 + 1*(o-1)*ew;
+    return {win:-2,ew:ewPL};
+  }
+  if(res==='L') return {win:-2,ew:-2};
+  return {win:0,ew:0};
+}
+function syncResultsToCsv(){
+  master.csv_rows = master.csv_rows.map(row=>{
+    const parts=row.split(',');
+    if(parts.length>=8){
+      const k=horseKey(parts[2],parts[1],parts[4]);
+      if(master.results[k]) parts[7]=master.results[k];
+    }
+    return parts.join(',');
+  });
+}
+function toggleHtml(track,time,horse,odds,ewFrac){
+  const k=horseKey(track,time,horse);
+  const cur=master.results[k]||'Pending';
+  const pl=calcPL(odds,ewFrac,cur);
+  const plTxt = (cur==='W'||cur==='P'||cur==='L') ? ' <span class="'+(pl.ew>=0?'pos':'neg')+'" style="font-size:11px;margin-left:4px">(Win: £'+pl.win.toFixed(2)+' | EW: £'+pl.ew.toFixed(2)+')</span>' : '';
+  return '<div class="res-bar"><div class="rbtn W '+(cur==='W'?'on':'')+'" onclick="setRes(\''+k+'\',\'W\')">Won</div><div class="rbtn P '+(cur==='P'?'on':'')+'" onclick="setRes(\''+k+'\',\'P\')">Placed</div><div class="rbtn L '+(cur==='L'?'on':'')+'" onclick="setRes(\''+k+'\',\'L\')">Lost</div><div class="rbtn NR '+(cur==='NR'?'on':'')+'" onclick="setRes(\''+k+'\',\'NR\')">NR</div>'+plTxt+'</div>';
+}
+
+function ren(d){
+  $('dt').textContent=d.date?'('+d.date+')':'';
+  const isEvening=t=>{const p=String(t).split(':'),h=parseInt(p[0],10),m=parseInt(p[1],10)||0;return !isNaN(h)&&(h>17||(h===17&&m>0))};
+  const dayLucky=d.lucky_ew.filter(x=>!isEvening(pk(x,'time','t'))).slice(0,6);
+  const eveLucky=d.lucky_ew.filter(x=>isEvening(pk(x,'time','t'))).slice(0,6);
+
+  const renderLuckyCard=(title,list)=>{
+    let h='<div class="card"><h2>'+title+' <span class="b">'+list.length+' legs</span></h2>';
+    if(!list.length) h+='<div class="meta">No qualifying runners in this window yet.</div>';
+    list.forEach(x=>{
+      const tr=pk(x,'track','tr'),tm=pk(x,'time','t'),hs=pk(x,'horse','name','h'),od=pk(x,'odds','o'),dc=pk(x,'dec','d'),ew=pk(x,'ew_frac','ew');
+      h+='<div class="item"><div class="top"><span>'+tm+' '+tr+' — '+hs+'</span><span>'+od+' ('+dc+') <span class="b">'+pk(x,'ev')+'</span></span></div><div class="meta">EW: '+ew+' ('+pk(x,'places','pl')+' pl) • Win: '+pk(x,'win_p','wp')+'% | Plc: '+pk(x,'place_p','pp')+'%</div><div>'+pk(x,'why','reason','w')+'</div><div class="risk">⚠️ #1 Risk: '+pk(x,'risk','r')+'</div>'+toggleHtml(tr,tm,hs,dc||od,ew)+'</div>';
+    });
+    return h+'</div>';
+  };
+
+  let t1 = renderLuckyCard('☀️ Day / Afternoon Lucky (Up to 17:00)', dayLucky);
+  t1 += renderLuckyCard('🌙 Evening / Twilight Lucky (After 17:00)', eveLucky);
+
+  t1+='<div class="card"><h2>🏆 Daily Win Acca (Top 5 Odds-Blind)</h2>';
+  d.win_acca.forEach(x=>{
+    const tr=pk(x,'track','tr'),tm=pk(x,'time','t'),hs=pk(x,'horse','name','h'),od=pk(x,'odds','o'),dc=pk(x,'dec','d');
+    t1+='<div class="item"><div class="top"><span>'+tm+' '+tr+' — '+hs+'</span><span>'+od+' • Win '+pk(x,'win_p','wp')+'%</span></div><div>'+pk(x,'why','reason','w')+'</div>'+toggleHtml(tr,tm,hs,dc||od,0.2)+'</div>';
+  });
+  t1+='</div><div class="card"><h2>🛡️ Daily Place Acca (Min 4/5 Value Floor)</h2>';
+  d.place_acca.forEach(x=>{
+    const tr=pk(x,'track','tr'),tm=pk(x,'time','t'),hs=pk(x,'horse','name','h'),od=pk(x,'odds','o'),dc=pk(x,'dec','d');
+    t1+='<div class="item"><div class="top"><span>'+tm+' '+tr+' — '+hs+'</span><span>'+od+' • Plc '+pk(x,'place_p','pp')+'%</span></div><div>'+pk(x,'why','reason','w')+'</div>'+toggleHtml(tr,tm,hs,dc||od,0.2)+'</div>';
+  });
+  $('p0').innerHTML=t1+'</div>';
+
+  let t2='<div class="card"><h2>⚓ Meeting Top Each-Way Anchors (4/1+)</h2>';
+  d.anchors.forEach(x=>{
+    const tr=pk(x,'track','tr'),tm=pk(x,'time','t'),hs=pk(x,'horse','name','h'),od=pk(x,'odds','o'),dc=pk(x,'dec','d');
+    t2+='<div class="item"><div class="top"><span>'+tr+' '+tm+' — '+hs+'</span><span>'+od+' <span class="b">'+pk(x,'ev')+'</span></span></div><div>'+pk(x,'why','reason','w')+'</div>'+toggleHtml(tr,tm,hs,dc||od,0.2)+'</div>';
+  });
+  $('p1').innerHTML=t2+'</div>';
+
+  let tMB='<div class="card"><h2>💰 Paddy Power Money Back (2nd / 3rd / 4th • 8+ Runners)</h2>';
+  if(!d.money_back.length) tMB+='<div class="meta">Load/merge a meeting with updated Part B JSON to populate Money Back 2nd/3rd/4th specials.</div>';
+  d.money_back.forEach(x=>{
+    const tr=pk(x,'track','tr'),tm=pk(x,'time','t'),hs=pk(x,'horse','name','h'),od=pk(x,'odds','o'),dc=pk(x,'dec','d');
+    tMB+='<div class="item"><div class="top"><span>'+tm+' '+tr+' — '+hs+'</span><span>'+od+' <span class="b b-amb">Win '+pk(x,'win_p','wp')+'% | Plc '+pk(x,'place_p','pp')+'%</span></span></div><div>'+pk(x,'why','reason','w')+'</div>'+toggleHtml(tr,tm,hs,dc||od,0.2)+'</div>';
+  });
+  $('p2').innerHTML=tMB+'</div>';
+
+  const tracks=['ALL',...d.meetings.map(m=>pk(m,'track','tr'))];
+  let t3='<div class="pill-bar">';
+  tracks.forEach(tr=>{
+    t3+='<div class="pill '+(selectedTrack===tr?'active':'')+'" onclick="selectedTrack=\''+tr+'\';ren(master)">'+(tr==='ALL'?'All Meetings ('+d.meetings.length+')':tr)+'</div>';
+  });
+  t3+='</div>';
+  d.meetings.filter(m=>selectedTrack==='ALL'||pk(m,'track','tr')===selectedTrack).forEach(m=>{
+    arr(m.races).forEach(r=>{
+      const topStr=pk(r,'top')||arr(r.runners).map(h=>pk(h,'status','st')+': '+pk(h,'name','horse','h')+' ('+pk(h,'odds','o')+', Win '+pk(h,'win_p','wp')+'% / Plc '+pk(h,'place_p','pp')+'%, '+pk(h,'ev')+') - '+pk(h,'verdict','why','v')).join(' | ');
+      t3+='<div class="card"><h2><span>'+pk(r,'time','t')+' '+pk(m,'track','tr')+' ('+pk(r,'dist','d')+')</span><span>'+pk(r,'cls','c')+' • '+pk(r,'runners_count','rc')+' ran</span></h2><div class="meta">Going: '+pk(r,'going','g')+' • '+pk(r,'pace_bias','pb')+'</div><div class="picks">'+topStr.replace(/\s*\|\s*/g,'<br>')+'</div><div class="meta" style="margin-top:6px">'+(pk(r,'elim')||'')+'</div><div class="ex">'+(pk(r,'exotics','ex')||'')+'</div></div>';
+    });
+  });
+  $('p3').innerHTML=t3;
+
+  const savedUrl=localStorage.getItem(SHEET_URL_KEY)||'';
+  let t5='<div class="card"><h2>☁️ Google Sheets Live Auto-Sync</h2><div class="meta">Paste your Google Apps Script Web App URL once to auto-push picks & results straight into your tracker:</div><input type="text" id="sheetUrl" value="'+savedUrl+'" placeholder="https://script.google.com/macros/s/.../exec" style="margin-top:6px" onchange="localStorage.setItem(\''+SHEET_URL_KEY+'\',this.value.trim())"><div class="row"><div class="btn mrg" onclick="pushToSheet()">🚀 Push Today\'s Rows to Sheet</div><div class="btn sec" onclick="pullFromSheet()">🔄 Pull Tracker History</div></div></div><div class="card"><h2>📊 Tracker CSV Export (Matches Exact Sheet Columns)</h2><textarea id="csv" style="height:160px">'+d.csv_rows.join('\n')+'</textarea><div class="row"><div class="btn" onclick="cp(\'csv\')">📋 Copy CSV</div></div></div>';
+  $('p5').innerHTML=t5;
+}
+
+function renderTrackerLab(){
+  const allRows=[...trackerHist];
+  let ran=0,wins=0,places=0,winPL=0,ewPL=0;
+  allRows.forEach(r=>{
+    if(r.res==='W'||r.res==='P'||r.res==='L'){
+      ran++;
+      if(r.res==='W')wins++;
+      if(r.res==='W'||r.res==='P')places++;
+      const pl=calcPL(r.odds,r.ew,r.res);
+      winPL+=pl.win; ewPL+=pl.ew;
+    }
+  });
+  const sr=ran?((wins/ran)*100).toFixed(1):'0.0';
+
+  let html='<div class="card"><h2>📈 Live Tracker Performance ('+ran+' Graded Runs)</h2><div class="grid"><div class="stat"><div class="l">Horses Ran</div><div class="v">'+ran+'</div></div><div class="stat"><div class="l">Winners / SR</div><div class="v">'+wins+' ('+sr+'%)</div></div><div class="stat"><div class="l">£2 Win P/L</div><div class="v '+(winPL>=0?'pos':'neg')+'">£'+winPL.toFixed(2)+'</div></div><div class="stat"><div class="l">£1 EW P/L</div><div class="v '+(ewPL>=0?'pos':'neg')+'">£'+ewPL.toFixed(2)+'</div></div><div class="stat"><div class="l">Placed Total</div><div class="v">'+places+'</div></div><div class="stat"><div class="l">Learned Rules</div><div class="v">'+learnedRules.length+'</div></div></div><div class="row"><div class="btn sec" onclick="pullFromSheet()">🔄 Sync From Google Sheet</div><div class="btn amb" onclick="importCsvModal()">📥 Paste Sheet CSV</div></div></div>';
+
+  html+='<div class="card"><h2>🧪 $0 Strategy Backtest Lab (Instant Simulation)</h2><div class="meta">Test filters against your historical tracker rows with zero API cost:</div><div class="row"><div style="flex:1"><label class="meta">Rank Filter</label><select id="btRank"><option value="ALL">All Ranks (1-3)</option><option value="1">Rank 1 Only</option><option value="2">Rank 2 Only</option><option value="3">Rank 3 Only</option></select></div><div style="flex:1"><label class="meta">Min Decimal Odds</label><input type="number" id="btMin" value="2.0" step="0.5"></div><div style="flex:1"><label class="meta">Max Decimal Odds</label><input type="number" id="btMax" value="15.0" step="0.5"></div></div><div class="row"><div class="btn mrg" onclick="runBacktest()">⚡ Run Backtest</div></div><div id="btOut" style="margin-top:8px"></div></div>';
+
+  html+='<div class="card"><h2>🧠 Active AI Learned Rules (Injected Into AI #1)</h2><textarea id="rulesBox" style="height:80px" placeholder="Paste rules generated by AI #3 (EOD Coach) here, one per line...">'+learnedRules.join('\n')+'</textarea><div class="row"><div class="btn pur" onclick="saveRules()">💾 Save Learned Rules</div></div></div>';
+
+  if(allRows.length){
+    html+='<div class="card"><h2>📋 Recent Tracker Entries (Last 25)</h2><div class="tbl-wrap"><table><tr><th>Date</th><th>Track</th><th>Rk</th><th>Horse</th><th>Odds</th><th>Res</th><th>EW P/L</th></tr>';
+    allRows.slice(-25).reverse().forEach(r=>{
+      const pl=calcPL(r.odds,r.ew,r.res);
+      html+='<tr><td>'+r.date.slice(5)+'</td><td>'+r.track+'</td><td>'+r.rank+'</td><td>'+r.horse+'</td><td>'+r.odds+'</td><td><b>'+r.res+'</b></td><td class="'+(pl.ew>=0?'pos':'neg')+'">£'+pl.ew.toFixed(2)+'</td></tr>';
+    });
+    html+='</table></div></div>';
+  }
+  $('p4').innerHTML=html;
+}
+
+function runBacktest(){
+  const rk=$('btRank').value, minO=num($('btMin').value), maxO=num($('btMax').value);
+  let ran=0,wins=0,winPL=0,ewPL=0;
+  trackerHist.forEach(r=>{
+    if(r.res!=='W'&&r.res!=='P'&&r.res!=='L')return;
+    if(rk!=='ALL' && String(r.rank)!==rk)return;
+    const o=num(r.odds);
+    if(o<minO || o>maxO)return;
+    ran++;if(r.res==='W')wins++;
+    const pl=calcPL(o,r.ew,r.res);
+    winPL+=pl.win;ewPL+=pl.ew;
+  });
+  const sr=ran?((wins/ran)*100).toFixed(1):'0.0';
+  $('btOut').innerHTML='<div class="grid"><div class="stat"><div class="l">Matched Runs</div><div class="v">'+ran+'</div></div><div class="stat"><div class="l">Win Strike %</div><div class="v">'+wins+' ('+sr+'%)</div></div><div class="stat"><div class="l">£1 EW P/L</div><div class="v '+(ewPL>=0?'pos':'neg')+'">£'+ewPL.toFixed(2)+'</div></div></div>';
+}
+
+function saveRules(){
+  learnedRules=$('rulesBox').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  localStorage.setItem(RULES_KEY,JSON.stringify(learnedRules));
+  updateMemBadge();toast('Learned rules saved!');
+}
+
+function importCsvModal(){
+  const raw=prompt('Paste rows from your Google Sheet (Date,Time,Track,Rank,Horse,Odds,EW,Result):');
+  if(!raw)return;
+  const lines=raw.split('\n').map(l=>l.split(',')).filter(p=>p.length>=8 && p[0].includes('-'));
+  trackerHist=lines.map(p=>({date:p[0].trim(),time:p[1].trim(),track:p[2].trim(),rank:p[3].trim(),horse:p[4].trim(),odds:num(p[5]),ew:num(p[6])||0.2,res:p[7].trim()}));
+  localStorage.setItem(HIST_KEY,JSON.stringify(trackerHist));
+  updateMemBadge();renderTrackerLab();toast('Imported '+trackerHist.length+' rows!');
+}
+
+async function pushToSheet(){
+  const url=localStorage.getItem(SHEET_URL_KEY);
+  if(!url){toast('Paste your Apps Script URL first!',true);return}
+  syncResultsToCsv();
+  try{
+    const res=await fetch(url,{method:'POST',body:JSON.stringify({action:'upsert',rows:master.csv_rows})});
+    const data=await res.json();
+    toast(data.message||'Synced to Google Sheet!');
+  }catch(e){toast('Sync error: '+e.message,true)}
+}
+async function pullFromSheet(){
+  const url=localStorage.getItem(SHEET_URL_KEY);
+  if(!url){toast('Paste your Apps Script URL first!',true);return}
+  try{
+    const res=await fetch(url+'?action=read');
+    const data=await res.json();
+    if(Array.isArray(data.rows)){
+      trackerHist=data.rows;
+      localStorage.setItem(HIST_KEY,JSON.stringify(trackerHist));
+      if(Array.isArray(data.rules)){learnedRules=data.rules;localStorage.setItem(RULES_KEY,JSON.stringify(learnedRules))}
+      updateMemBadge();renderTrackerLab();toast('Synced '+trackerHist.length+' tracker rows!');
+    }
+  }catch(e){toast('Pull error: '+e.message,true)}
+}
+
+function buildMemoryBrief(){
+  if(!trackerHist.length && !learnedRules.length) return '';
+  let byRank={1:{n:0,w:0,ew:0},2:{n:0,w:0,ew:0},3:{n:0,w:0,ew:0}};
+  let byTrack={};
+  trackerHist.forEach(r=>{
+    if(r.res!=='W'&&r.res!=='P'&&r.res!=='L')return;
+    const pl=calcPL(r.odds,r.ew,r.res);
+    if(byRank[r.rank]){byRank[r.rank].n++;if(r.res==='W')byRank[r.rank].w++;byRank[r.rank].ew+=pl.ew}
+    if(!byTrack[r.track])byTrack[r.track]={n:0,w:0,ew:0};
+    byTrack[r.track].n++;if(r.res==='W')byTrack[r.track].w++;byTrack[r.track].ew+=pl.ew;
+  });
+  const rankSummary=Object.entries(byRank).filter(([,v])=>v.n>0).map(([k,v])=>'Rank '+k+': '+v.w+'/'+v.n+' wins (£'+v.ew.toFixed(2)+' EW P/L)').join(' | ');
+  const trackSummary=Object.entries(byTrack).filter(([,v])=>v.n>=3).map(([k,v])=>k+': '+v.w+'/'+v.n+'W (£'+v.ew.toFixed(2)+')').join(', ');
+  return '\n\n--- LIVE TRACKER MEMORY & LEARNED RULES ---\n• Historical Rank Performance: '+(rankSummary||'N/A')+'\n• Track Performance: '+(trackSummary||'N/A')+'\n• Active Self-Learned Rules:\n'+(learnedRules.length?learnedRules.map(r=>'  - '+r).join('\n'):'  - Prioritize value Rank 2/3 overlays when Rank 1 is an over-bet short-priced favourite.');
+}
+
+const BT = String.fromCharCode(96,96,96);
+
+// AI #1: FORM, SPEED & PACE HANDICAPPER (Claude / Gemini + Excel/PDFs)
+const PROMPT_AI1_A = 'ROLE — AI #1 (QUANTITATIVE FORM, SPEED & PACE ENGINE):\nYou are a top 0.1% quantitative UK and Irish horse racing handicapper and pace analyst. In my next message (Part 1B), I will provide the strict JSON schema and attach my ukdailyracing Excel sheet and At The Races (ATR) / Timeform PDFs.\n\nINTERNAL HANDICAPPING RULES TO APPLY ONCE FILES ARE PROVIDED:\n• IGNORE all ATR Expert View, Timeform Analyst Verdicts, Star Ratings, or third-party tips—base every rating and selection strictly on independent raw form, OR/TFR/speed figures, pace maps, in-running comments, draw bias, and trainer/jockey stats.\n• Never guess or invent statistics; use "N/A" if missing. Use PDF Forecast/Early Odds as baseline (AI #2 will audit live bookmaker odds separately).\n• Process ONLY the single meeting shown in the attached PDF per turn (ignore all other meetings in the Excel sheet).\n• DATA HIERARCHY: Use ukdailyracing Excel (Date, Racecourse, Time, Horse Name, Form, Race Type, Class, Runners, Distance, Going, Prize_Win, Age_Def, Number, Draw, Age, Weight, Headgear, OR, Jockey, Trainer, Days Since Last Run) as structural truth, paired with PDFs for Forecast/Early Odds, TFR/RPR/Speed figs, EPF/Pace maps, in-running notes, and trainer/jockey stats.\n• PACE & DRAW BIAS: Map Lead, Prom, Mid, Hold. Predict early tempo (Strong/Even/Steady) and favoured style/draw using the Track Bias rules in Part 1B.\n• RATINGS & FILTER: Adjust best recent TFR/RPR/Speed fig for today\'s Weight carried vs field median (1 lb = 1 pt). Boost (+3–5 lbs) horses with LTO traffic/wide trip excuses, 2nd run after wind-op or 90+ day layoff, 1st-time Headgear, or Class drop at/below last winning OR. Score 7 checks: (1) Weight-adj rating within 4 lbs of top; (2) OR within 4 lbs of last win OR unexposed (≤3 hcap starts); (3) Going: Fail ONLY if 0 wins/places in 3+ completed runs on Going (<3 = Neutral); (4) Trip: Fail ONLY if 0 wins/places in 3+ completed runs within ±1f (<3 = Neutral); (5) Fitness (Days Since Last Run): 14–55d optimal (veto <10d after hard run off 60+d layoff); (6) Pace/Draw bias fit; (7) Trainer/Jockey course/14d form or jockey upgrade. Eliminate horses failing 2+ checks.\n• PROBABILITY & +EV: Estimate True Win % (sum to 100%) and True Place % (sum to 300% for 3 places, 400% for 4 places) BEFORE checking odds. +EV% = ((True% / Implied%) - 1) * 100. Flag <3/1 negative-EV runners as "LAY ANCHOR".';
+
+const PROMPT_AI1_B = 'STRICT JSON OUTPUT RULES (ZERO IN-CHAT TEXT):\n• Output ONLY ONE single-line, minified '+BT+'json code block (NO pretty-printing, NO newlines, NO indentation) UNDER 2,100 CHARACTERS TOTAL for the SINGLE meeting in the attached PDF (ignore all other meetings in the Excel sheet).\n• Inside meetings, summarize each race\'s top contenders in the single "top" string (max 4 horses, ALWAYS include Win% and Plc% on every listed runner, 5-word reasons) and group all eliminated runners in "elim".\n\nSTEP 2: PORTFOLIO & BETTING RULES (STRICTLY 1 HORSE PER RACE)\n• STRICT RACE LIMIT: NEVER include more than 1 horse from the same race (time + track) inside lucky_ew, win_acca, place_acca, money_back, or anchors.\n• lucky_ew (5–6 Horses — ZERO RULE EXCEPTIONS): HARD VETO on any horse under 4/1 (dec < 5.0). HARD VETO on pure hold-up horses in 8–12 runner races (especially Wolverhampton/Lingfield/Chester). Target 9–12 runners (3–4 places) or 16–20 runners (4–5 places). Include a #1 Risk Factor for every selection.\n• win_acca (4–5 Horses — Odds-Blind): Highest pure True Win % across distinct races regardless of price.\n• place_acca (4–5 Horses — VALUE FLOOR): Highest pure True Place % across distinct races WITH MINIMUM DECIMAL ODDS >= 1.80 (4/5+) — HARD VETO on terrible-value odds-on horses (dec < 1.80).\n• money_back (Top 3 per meeting): Best selections for Paddy Power "Money Back as Cash if 2nd, 3rd, or 4th" (8+ runners ONLY) — high Place % contenders with realistic 2nd-4th floor, showing Win %, Place %, odds, and why.\n• anchors: Top 3 Each-Way anchors per track (4/1+ odds, 8+ runners, max 1 per race).\n\nREQUIRED JSON SCHEMA (MINIFIED SINGLE-LINE — EXACT KEYS):\n{"date":"YYYY-MM-DD","lucky_ew":[{"time":"HH:MM","track":"","horse":"","odds":"5/1","dec":6.0,"ew_frac":0.20,"places":3,"win_p":22,"place_p":58,"ev":"+18%","why":"","risk":""}],"win_acca":[{"time":"HH:MM","track":"","horse":"","odds":"","dec":0.0,"win_p":0,"why":""}],"place_acca":[{"time":"HH:MM","track":"","horse":"","odds":"","dec":1.80,"place_p":0,"why":""}],"money_back":[{"time":"HH:MM","track":"","horse":"","odds":"","dec":0.0,"win_p":0,"place_p":0,"why":""}],"anchors":[{"track":"","time":"HH:MM","horse":"","odds":"","dec":0.0,"ev":"","why":""}],"meetings":[{"track":"","races":[{"time":"HH:MM","dist":"","going":"","cls":"","runners_count":0,"pace_bias":"","top":"#1 Name (5/1, Win 24% / Plc 62%, +25% EV, Lead): 5-word reason | #2 Name (7/1, Win 18% / Plc 50%): reason | LAY: Fav (6/4, Win 32% / Plc 65%): reason","elim":"Elim: #4, #6, #9 (slow figs/draw)","exotics":"FC: #1-#2 | Outsider: Name (14/1)"}]}],"csv_rows":["YYYY-MM-DD,HH:MM,Track,1,Horse Name,6.00,0.20,Pending"]}\n\n--- UK & IRISH TRACK DRAW, PACE & CONFIGURATION BIAS REFERENCE ---\n• WOLVERHAMPTON (Tapeta): Tight LH bends. Strong LOW draw bias (Stalls 1-4) 5f-1m1f; front-runners/prominent heavily favoured.\n• LINGFIELD (Polytrack): Sharp LH, downhill turn. Favours tactical speed & prominent racers; wide draws (8+) disadvantaged 5f-1m.\n• KEMPTON (Polytrack): RH, flat, fair. Slight LOW-to-MIDDLE edge (1-5) 5f-7f; suits sharp turn of foot off steady pace.\n• SOUTHWELL (Tapeta): LH, wide, galloping, long straight. Minimal draw bias; suits strong-travelling mid-div and galloping types.\n• NEWCASTLE (Tapeta): LH, stiff straight 1m. HIGH draws slight edge in big sprints; favours strong finishers.\n• CHELMSFORD / DUNDALK: LH, favours prominent/front-runners; low-to-middle draws (1-5) preferred 5f-1m.\n• CHESTER / GOODWOOD: Sharp LH/RH; strong LOW draw (1-3/1-5) & front-runner bias.\n• JUMPS (CHELTENHAM/SANDOWN/ASCOT/HAYDOCK/EXETER/NAVAN): Stiff finishes — favour proven stayers & sound jumpers. (AINTREE/KEMPTON/CATTERICK/FONTWELL/MUSSELBURGH): Sharp tracks — favour prominent racers & slick jumpers.';
+
+// AI #2A: LIVE ODDS, NON-RUNNERS & EXTRA PLACE AUDITOR (Perplexity / Gemini Live Search)
+const PROMPT_AI2_ODDS = 'ROLE — AI #2 (LIVE BOOKMAKER ODDS, NON-RUNNER & EXTRA PLACE AUDITOR):\nUsing live web search across Sky Bet, Paddy Power, Bet365, and Oddschecker UK/IRE markets, audit the JSON selections below:\n1. Check live odds for every horse (flag major steamers or drifters) and recalculate +EV%.\n2. Check late Non-Runners and exact current runner counts (HARD VETO any EW or Money Back leg if NRs drop the field below 8 or 16 runners; ensure place_acca stays >= 1.80 dec).\n3. Check official going updates and Sky Bet / Paddy Power Extra Place races today.\n4. Output ONLY the updated single-line minified '+BT+'json code block ready to merge into my dashboard:\n\n';
+
+// AI #2B: DEVIL'S ADVOCATE & RISK CRITIQUE (Second Opinion AI)
+const PROMPT_AI2_VERIFY = 'ROLE — AI #2 (DEVIL'S ADVOCATE & TRAP DETECTOR):\nAct as a sharp bookmaker liability trader reviewing AI #1's shortlist below. Do NOT praise the picks—hunt strictly for hidden flaws:\n1. Which picks are false favourites or over-bet hype horses?\n2. Which horses face unfavoured pace/draw setups, bounce risk (2nd run back), or ground/trip doubts?\n3. Rank the shortlist from SAFEST +EV PLAY to HIGHEST TRAP RISK in concise bullet points:\n\n';
+
+// AI #3: END-OF-DAY ERROR AUDITOR & STRATEGY COACH (ChatGPT / Claude)
+const PROMPT_AI3_LEARN = 'ROLE — AI #3 (END-OF-DAY ERROR AUDITOR & SELF-LEARNING COACH):\nReview today's selections, odds, and actual results below alongside my existing learned rules. Identify why losing Rank 1/2/3 picks underperformed (e.g., draw bias, ground switch, pace collapse, over-bet short price) and output 2–3 concise, testable handicapping rules (1 line each) to save into my AI_Learned_Rules memory:\n\n';
+
+function buildShortlistSummary(){
+  const items=[];
+  master.lucky_ew.forEach(x=>items.push(`Lucky EW: ${pk(x,'time')} ${pk(x,'track')} - ${pk(x,'horse')} (${pk(x,'odds')}, EV ${pk(x,'ev')})`));
+  master.money_back.forEach(x=>items.push(`Money Back: ${pk(x,'time')} ${pk(x,'track')} - ${pk(x,'horse')} (${pk(x,'odds')}, Plc ${pk(x,'place_p')}%)`));
+  master.place_acca.forEach(x=>items.push(`Place Acca: ${pk(x,'time')} ${pk(x,'track')} - ${pk(x,'horse')} (${pk(x,'odds')}, Plc ${pk(x,'place_p')}%)`));
+  return items.join('\n') || JSON.stringify(master);
+}
+
+function copyPrompt(type){
+  let txt='';
+  if(type==='AI1_A') txt = PROMPT_AI1_A + buildMemoryBrief() + '\n\nDo NOT analyze or output any data yet—simply reply "AI #1 Ready for Part 1B" and wait.';
+  if(type==='AI1_B') txt = PROMPT_AI1_B;
+  if(type==='AI2_ODDS') txt = PROMPT_AI2_ODDS + (master.meetings.length ? JSON.stringify({date:master.date,lucky_ew:master.lucky_ew,win_acca:master.win_acca,place_acca:master.place_acca,money_back:master.money_back,anchors:master.anchors,csv_rows:master.csv_rows}) : 'Paste AI #1 JSON here');
+  if(type==='AI2_VERIFY') txt = PROMPT_AI2_VERIFY + buildShortlistSummary();
+  if(type==='AI3_LEARN') txt = PROMPT_AI3_LEARN + (master.csv_rows.join('\n') || 'Paste today's graded CSV rows here');
+  navigator.clipboard.writeText(txt).then(()=>toast('Copied '+type+' prompt!')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Copied '+type+' prompt!');
+  });
+}
+function cp(id){const e=$(id);e.select();try{navigator.clipboard.writeText(e.value)}catch(x){document.execCommand('copy')}toast('Copied!')}
+
+loadState();
+</script>
+</body>
+</html>
